@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Good Morning, Maha — Surprise</title>
+
+<style>
+  :root{
+    --bg-pink-1: #ffe9f3;
+    --accent: #ff4fa8;
+    --muted: #d86a9a;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--bg-pink-1);
+    font-family:"Poppins",system-ui,Segoe UI,Roboto,Arial;
+    overflow-x:hidden;
+  }
+
+  .stage {
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background: var(--bg-pink-1);
+  }
+
+  /* ⭐ Full-size image with flower & cat visible */
+  .bg-art {
+    position:absolute;
+    inset:0;
+    background-image: url("image.png");
+    background-repeat:no-repeat;
+    background-position:center center;
+    background-size:contain;
+    background-color:#ffe9f3;
+    z-index:0;
+  }
+
+  .bg-dim {
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.16));
+    z-index:1;
+  }
+
+  .floating { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+
+  /* ❤️ Floating Hearts */
+  .heart {
+    position:absolute;
+    opacity:0.95;
+    font-size:20px;
+    animation: floatUp linear forwards;
+    filter: drop-shadow(0 6px 12px rgba(255,120,170,0.18));
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-150vh) scale(1.6); opacity: 0; }
+  }
+
+  /* ⭐ Move surprise section further down so she sees flower + cat */
+  .intro {
+    position:relative;
+    z-index:3;
+    max-width:840px;
+    width:calc(100% - 56px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:auto;
+    margin-top: 39vh; /* final perfect position */
+  }
+
+  .cta {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    text-align:center;
+  }
+
+  .cta .title {
+    font-size:40px;
+    margin:0;
+    color:var(--accent);
+    font-weight:800;
+  }
+
+  .cta .sub {
+    color:#ff87b6;
+    font-weight:600;
+    margin:0;
+    font-size:16px;
+  }
+
+  .open-btn{
+    height:48px;
+    min-width:240px;
+    padding:0 26px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-weight:700;
+    color:white;
+    background: linear-gradient(90deg,#ff78bf,#ff4fa8);
+    box-shadow: 0 10px 30px rgba(255,95,170,0.22);
+    transition: transform .18s ease;
+  }
+
+  .open-btn:hover { transform: translateY(-4px); }
+
+  /* ⭐ Letter Card */
+  .letter {
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:4;
+    padding:36px;
+    pointer-events:none;
+    opacity:0;
+    transform: scale(.98);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+
+  .letter.show {
+    opacity:1;
+    transform: scale(1);
+    pointer-events:auto;
+  }
+
+  .card {
+    width:100%;
+    max-width:760px;
+    border-radius:28px;
+    background:white;
+    box-shadow: 0 30px 80px rgba(255,110,170,0.18);
+    padding:44px;
+    text-align:center;
+    position:relative;
+  }
+
+  .flower-badge {
+    position:absolute;
+    right:22px;
+    top:-28px;
+    width:72px;height:72px;
+    background: radial-gradient(circle at 35% 35%, #ffd9eb,#ffbfe0);
+    border-radius:20px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .card h1 {
+    margin:0;
+    font-size:34px;
+    color:var(--accent);
+    font-weight:900;
+  }
+
+  .card p.lead {
+    margin:12px 0 22px;
+    color:#ff86b9;
+    font-weight:700;
+  }
+
+  .card p.msg {
+    color:var(--muted);
+    font-size:17px;
+    line-height:1.9;
+    max-width:640px;
+    margin:0 auto 20px;
+  }
+
+  .open-wish {
+    margin-top:6px;
+    padding:12px 24px;
+    border-radius:999px;
+    border:none;
+    background: linear-gradient(90deg,#ff78bf,#ff4fa8);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  /* 🎵 Cute floating music button */
+  #musicBtn {
+    position: fixed;
+    bottom: 26px;
+    right: 26px;
+    z-index: 20;
+    background: white;
+    border-radius: 50%;
+    width: 58px;
+    height: 58px;
+    box-shadow: 0 8px 20px rgba(255,100,160,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    transition: transform .25s ease;
+  }
+  #musicBtn.playing {
+    animation: glow 2s infinite ease-in-out;
+  }
+  @keyframes glow {
+    0% { box-shadow: 0 0 12px rgba(255,90,150,0.4); }
+    50% { box-shadow: 0 0 22px rgba(255,60,130,0.6); }
+    100% { box-shadow: 0 0 12px rgba(255,90,150,0.4); }
+  }
+
+</style>
+</head>
+
+<body>
+
+  <!-- 🎵 MUSIC -->
+  <audio id="bgMusic" src="Ed Sheeran - Perfect.mp3" loop></audio>
+
+  <div id="musicBtn">🎵</div>
+
+  <div class="stage">
+    <div class="bg-art"></div>
+    <div class="bg-dim"></div>
+    <div id="hearts" class="floating"></div>
+
+    <div class="intro">
+      <div class="cta">
+        <h2 class="title">My Sweet Maha 💗</h2>
+        <div class="sub">I hope your day begins with the warmth of a thousand gentle hugs,</div>
+        <button id="openBtn" class="open-btn">Tap to open your morning surprise ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="letter" class="letter">
+    <div class="card">
+      <div class="flower-badge">🌸</div>
+
+      <h1>Good morning, my sweet Maha 💖</h1>
+      <p class="lead">the softness of every little thing you love</p>
+
+      <p class="msg">
+        I hope your day begins with the warmth of a thousand gentle hugs,<br>
+        and as sweet as your heart, my lovely Maha. 💕<br>
+        Remember, you are the most beautiful part of my worlds.
+      </p>
+
+      <button class="open-wish" id="revealWishBtn">Open your tiny wish 💌</button><br><br>
+
+      <button id="backBtn" style="background:none;border:none;color:#ff6aa7;font-weight:700;cursor:pointer;">
+        ⤺ Back to the image
+      </button>
+    </div>
+  </div>
+
+<script>
+  /* ❤️ Floating Hearts */
+  const heartsLayer = document.getElementById('hearts');
+
+  function spawnHeart() {
+    const el = document.createElement('div');
+    el.className = 'heart';
+    el.innerText = ['💗','💖','💞'][Math.floor(Math.random()*3)];
+    el.style.fontSize = (18 + Math.random()*22) + "px";
+    el.style.left = Math.random()*100 + "vw";
+    el.style.bottom = "-40px";
+    el.style.animationDuration = (6 + Math.random()*5) + "s";
+    heartsLayer.appendChild(el);
+    setTimeout(() => el.remove(), 12000);
+  }
+
+  setInterval(spawnHeart, 700);
+
+  /* ⭐ Letter */
+  const openBtn = document.getElementById('openBtn');
+  const backBtn = document.getElementById('backBtn');
+  const letter = document.getElementById('letter');
+
+  openBtn.onclick = () => {
+    letter.classList.add('show');
+    startMusic();   /* <-- ensures music ALWAYS starts when she taps */
+  };
+
+  backBtn.onclick = () => letter.classList.remove('show');
+
+  /* 💌 Tiny wish popup */
+  document.getElementById('revealWishBtn').onclick = () => {
+    const t = document.createElement('div');
+    t.innerText = 'You deserve the gentlest mornings, Maha 💗';
+    t.style.position='fixed';
+    t.style.left='50%';
+    t.style.bottom='32px';
+    t.style.transform='translateX(-50%)';
+    t.style.background='linear-gradient(90deg,#ff78bf,#ff4fa8)';
+    t.style.color='white';
+    t.style.padding='12px 22px';
+    t.style.borderRadius='999px';
+    t.style.fontWeight='700';
+    t.style.opacity='0';
+    t.style.transition='opacity .4s ease';
+    document.body.appendChild(t);
+    requestAnimationFrame(()=>{ t.style.opacity='1'; });
+    setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),500); },2500);
+  };
+
+  /* 🎵 Music Logic */
+  const music = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+  let playing = false;
+
+  function startMusic(){
+    music.play().then(() => {
+      playing = true;
+      musicBtn.classList.add("playing");
+      musicBtn.innerText = "🔊";
+    }).catch(e=>{
+      console.log("Waiting for manual music start");
+    });
+  }
+
+  musicBtn.onclick = () => {
+    if (!playing) {
+      startMusic();
+    } else {
+      music.pause();
+      playing = false;
+      musicBtn.classList.remove("playing");
+      musicBtn.innerText = "🎵";
+    }
+  };
+</script>
+
+</body>
+</html>
